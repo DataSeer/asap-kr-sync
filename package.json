@@ -71,7 +71,7 @@
     "brace-expansion@3 - 5.0.8": "^5.0.9"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=24.0.0"
   },
   "author": "",
   "license": "ISC"

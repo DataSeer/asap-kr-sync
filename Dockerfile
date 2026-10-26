@@ -3,7 +3,7 @@
 # here (e.g. bcrypt) link against glibc and can be reused as-is in stage 3.
 # This eliminates the second `npm ci` that previously ran in the final stage —
 # halves total build time and removes the network-flakiness failure mode.
-FROM node:20-slim AS deps
+FROM node:24.22.1-slim AS deps
 
 WORKDIR /app
 
@@ -36,7 +36,7 @@ RUN cd src/frontend && npm run build
 # Same node:20-slim base as deps so the copied node_modules works without
 # rebuild. glibc gives us reliable manylinux wheels for ML deps
 # (onnxruntime via markitdown -> magika), which Alpine/musl lacks.
-FROM node:20-slim
+FROM node:24.22.1-slim
 
 # System runtime dependencies: PostgreSQL client + Python 3 + pip
 # (for langextract + markitdown). No build-essential — node_modules
