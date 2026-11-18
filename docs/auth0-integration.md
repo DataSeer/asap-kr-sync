@@ -447,10 +447,12 @@ This service encapsulates all Auth0 HTTP communication. The frontend never talks
 
 **File:** `src/backend/middleware/auth.middleware.js`
 
-The `authenticate` middleware now uses a two-step verification strategy:
+The `authenticate` middleware reads the access token from the `asap_kr_session`
+cookie only — there is no `Authorization: Bearer` support — and verifies it in two
+steps (the local JWT is pinned to HS256; the Auth0 step runs only when Auth0 is enabled):
 
 ```
-Token from Authorization header
+Token from the `asap_kr_session` cookie
         │
         ▼
 ┌───────────────────────┐
