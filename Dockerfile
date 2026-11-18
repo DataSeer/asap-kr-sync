@@ -1,5 +1,5 @@
 # Stage 1: Install all dependencies (Debian base for libc compatibility with final stage)
-# Using node:20-slim instead of node:20-alpine so the native modules built
+# Using a Debian slim image instead of alpine so the native modules built
 # here (e.g. bcrypt) link against glibc and can be reused as-is in stage 3.
 # This eliminates the second `npm ci` that previously ran in the final stage —
 # halves total build time and removes the network-flakiness failure mode.
@@ -9,7 +9,7 @@ WORKDIR /app
 
 # Build deps for native modules (bcrypt). Only needed in this stage —
 # nothing under /app/node_modules carries them, and the final stage starts
-# from a clean node:20-slim.
+# from a clean slim image.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ \
     && rm -rf /var/lib/apt/lists/*
@@ -33,7 +33,7 @@ COPY src/frontend/ src/frontend/
 RUN cd src/frontend && npm run build
 
 # Stage 3: Final image (used for localhost, dev, and production)
-# Same node:20-slim base as deps so the copied node_modules works without
+# Same slim base as deps so the copied node_modules works without
 # rebuild. glibc gives us reliable manylinux wheels for ML deps
 # (onnxruntime via markitdown -> magika), which Alpine/musl lacks.
 FROM node:24.22.1-slim

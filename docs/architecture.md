@@ -6,7 +6,7 @@ ASAP KR-Sync is a full-stack web application for managing Key Resources Tables (
 
 | Layer | Technology |
 |-------|-----------|
-| **Runtime** | Node.js 20+ |
+| **Runtime** | Node.js 24 (exact version in `.nvmrc`) |
 | **Backend Framework** | Express.js |
 | **Frontend Framework** | Vue 3 (Composition API, `<script setup>`) |
 | **Build Tool** | Vite |

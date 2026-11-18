@@ -136,5 +136,5 @@ See [Deployment](./deployment.md) for Docker and systemd instructions.
 | `npm run dev` | Vite dev server on port 5173 |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview production build |
-| `npm run lint` | ESLint check |
+| `npm run lint` | ESLint with `--fix` — rewrites files; use `npm run lint:check` from the repo root to only check |
 | `npm test` | Vitest tests |

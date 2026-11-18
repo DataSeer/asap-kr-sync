@@ -4,7 +4,7 @@
 
 ### Multi-Stage Build
 
-The `Dockerfile` uses a **three-stage** build, all on `node:20-slim`:
+The `Dockerfile` uses a **three-stage** build, all on the Debian slim Node image pinned in the `Dockerfile` (same version as `.nvmrc`):
 
 **Stage 1 (`deps`)** — installs the workspace dependencies with `npm ci`.
 

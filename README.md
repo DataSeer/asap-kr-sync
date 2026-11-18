@@ -23,7 +23,7 @@ A full-stack web application for managing Key Resources Tables (KRT) in academic
 
 | Layer | Technology |
 |-------|-----------|
-| Backend | Node.js 20+, Express.js |
+| Backend | Node.js 24 (see `.nvmrc`), Express.js |
 | Frontend | Vue 3 (Composition API), Vite, Pinia, Tailwind CSS |
 | Database | PostgreSQL 15+, Sequelize ORM |
 | Job Queue | pg-boss (PostgreSQL-based) |
