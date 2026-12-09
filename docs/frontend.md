@@ -159,11 +159,10 @@ The four curated lists (software, materials, datasets, protocols) are all manage
 
 The `beforeEach` navigation guard handles:
 
-1. **Auth0 callback** — extracts tokens from URL hash after OAuth redirect
-2. **Token restoration** — fetches current user if token exists in localStorage
-3. **Auth enforcement** — redirects unauthenticated users to `/login`
-4. **Role check** — redirects users without required role to `/dashboard`
-5. **Guest check** — redirects authenticated users away from login/register
+1. **Session restoration** — on the first navigation, asks the server for the current user. Authentication is cookie-only: the session cookie travels automatically, nothing is kept in `localStorage`, and the Auth0 callback is handled by the backend (it sets the cookies and redirects, with no token in the URL)
+2. **Auth enforcement** — redirects unauthenticated users to `/login`
+3. **Role check** (against the effective role, for the admin "view as" feature) — redirects users without required role to `/dashboard`
+4. **Guest check** — redirects authenticated users away from login/register
 
 The `afterEach` guard updates the page title dynamically.
 

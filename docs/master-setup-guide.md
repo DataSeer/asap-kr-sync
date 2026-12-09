@@ -59,7 +59,7 @@ keys at all, the app still runs and (by default) serves **demo data** so you can
 ## 2. Prerequisites
 
 - **Docker** + **Docker Compose** (local) or Docker on the host (production).
-- **Node.js 20+** and **npm** (only if you run outside containers, e.g. for migrations/scripts on a host).
+- **Node.js 24** (exact version in `.nvmrc`) and **npm** (only if you run outside containers, e.g. for migrations/scripts on a host).
 - **PostgreSQL 15+** reachable from the app.
 - An **S3 bucket** (or MinIO for local).
 - (Optional) **Google Gemini** API key(s); a **Softcite** endpoint; a **GROBID** endpoint; an **Auth0** tenant.
