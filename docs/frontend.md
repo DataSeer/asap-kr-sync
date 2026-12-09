@@ -248,7 +248,7 @@ All API calls go through service modules in `src/frontend/src/services/`. Each s
 - Timeout: 30 seconds (some upload services override to 2 min)
 - `withCredentials: true` so the session cookie travels on every request
 - Request interceptor: reads the `asap_kr_csrf` cookie and echoes it in the `X-CSRF-Token` header on every state-changing request (POST/PATCH/PUT/DELETE)
-- Response interceptor: on 401 (for any non-auth endpoint), de-dupes a single `POST /auth/refresh` call across concurrent failures, then retries the original request. If the refresh itself 401s, clears the store and redirects to `/login`.
+- Response interceptor: on 401 (for any endpoint except `/auth/login`, `/auth/register`, `/auth/auth0/login-password`, `/auth/logout` and `/auth/refresh`, whose 401 reaches the caller unchanged), de-dupes a single `POST /auth/refresh` call across concurrent failures, then retries the original request. If the refresh itself 401s, clears the store and redirects to `/login`.
 
 ### Services
 

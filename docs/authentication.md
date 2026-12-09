@@ -76,7 +76,11 @@ Pinned by `controllers/password-change-revokes.test.js`.
 The Axios interceptor (`src/frontend/src/services/api.js`) answers a 401 by refreshing
 and replaying. The refresh itself is owned by `src/frontend/src/services/session-reconnect.js`:
 
-1. Skip requests already retried (`_retry`), and `/auth/logout` and `/auth/refresh` themselves.
+1. Skip requests already retried (`_retry`), `/auth/logout` and `/auth/refresh` themselves, and the
+   credential endpoints `/auth/login`, `/auth/register` and `/auth/auth0/login-password`, whose 401
+   means bad credentials: it reaches the form unchanged. (A refresh there would fail too — a
+   signed-out user has no refresh cookie — and its "Refresh token required" would replace
+   "Invalid email or password".)
 2. One refresh per browser, not per tab: a Web Lock serialises the tabs, and a tab that
    waited checks whether another already refreshed (the CSRF cookie is JS-readable and
    rotates with every mint, so a *new value* means "done, just retry").
