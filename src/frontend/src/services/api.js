@@ -121,23 +121,48 @@ function describeValidationError(error) {
 // in as far as the app knows, and the next action tries again (ASAP,
 // 2026-09: "manage the disconnect silently, apply the changes once the app
 // has reconnected").
+//
+// Auth endpoints whose 401 is NOT an expired session, so it reaches the caller
+// as-is instead of triggering a refresh:
+//   /auth/login, /auth/register, /auth/auth0/login-password: a 401 means bad
+//       credentials (or a blocked account). Refreshing would fail too — a
+//       signed-out user has no refresh cookie — and its "Refresh token
+//       required" would replace "Invalid email or password" on the form.
+//   /auth/logout: don't try to "fix" a logout that 401'd
+//   /auth/refresh: a 401 here means the refresh cookie is invalid; bouncing
+//       into another refresh would loop
+const NO_REFRESH_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/auth0/login-password',
+  '/auth/logout',
+  '/auth/refresh'
+]
+
+/**
+ * Whether a failed request should be retried after refreshing the session:
+ * a first 401 on anything but the auth endpoints above.
+ * @param {import('axios').AxiosError} error
+ * @returns {boolean}
+ */
+function shouldRefreshSession(error) {
+  const config = error.config
+  const url = config?.url || ''
+  return (
+    error.response?.status === 401 &&
+    !!config &&
+    !config._retry &&
+    !NO_REFRESH_ENDPOINTS.some((endpoint) => url.includes(endpoint))
+  )
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     describeValidationError(error)
     const originalRequest = error.config
 
-    // Skip retry for explicit auth endpoints to avoid loops:
-    //   /auth/logout: don't try to "fix" a logout that 401'd
-    //   /auth/refresh: a 401 here means the refresh cookie is invalid;
-    //                  bouncing into another refresh would loop
-    const url = originalRequest?.url || ''
-    if (
-      error.response?.status === 401 &&
-      !originalRequest?._retry &&
-      !url.includes('/auth/logout') &&
-      !url.includes('/auth/refresh')
-    ) {
+    if (shouldRefreshSession(error)) {
       originalRequest._retry = true
 
       try {
@@ -191,6 +216,6 @@ api.interceptors.response.use(
 )
 
 export default api
-// For tests: the replay predicate and the validation-message helper, without
+// For tests: the replay and refresh predicates and the validation-message helper, without
 // driving a request through axios.
-export { isReplayable, describeValidationError }
+export { isReplayable, describeValidationError, shouldRefreshSession }

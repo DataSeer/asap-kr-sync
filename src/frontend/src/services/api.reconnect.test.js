@@ -12,7 +12,7 @@ vi.mock('@/router', () => ({ default: { push: routerPush, currentRoute: { value:
 vi.mock('@/services/auth.service', () => ({ default: { refreshToken: vi.fn() } }))
 
 import authService from '@/services/auth.service'
-import api, { isReplayable, describeValidationError } from './api'
+import api, { isReplayable, describeValidationError, shouldRefreshSession } from './api'
 import { reconnecting, _resetForTests } from './session-reconnect'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -113,6 +113,44 @@ describe('api client session handling', () => {
     expect(isReplayable({ url: '/submissions/x/krt/upload', data: new FormData() })).toBe(false)
     expect(isReplayable({ url: '/auth/refresh', data: {} })).toBe(false)
     expect(isReplayable({ url: '/submissions/x/krt/batch', data: { updates: [] } })).toBe(true)
+  })
+
+  // A failed login used to go through a refresh, which a signed-out user cannot
+  // have, so the form showed "Refresh token required" instead of "Invalid email
+  // or password".
+  it.each(['/auth/login', '/auth/auth0/login-password', '/auth/register'])(
+    'passes a 401 from %s through with its own message, without refreshing',
+    async (url) => {
+      api.defaults.adapter = async (config) => {
+        const err = new Error('HTTP 401'); err.config = config
+        err.response = { status: 401, data: { error: 'Invalid email or password' }, config }
+        throw err
+      }
+      const err = await api.post(url, { email: 'a@b.c', password: 'x' }).catch((e) => e)
+      expect(err.response.data.error).toBe('Invalid email or password')
+      expect(authService.refreshToken).not.toHaveBeenCalled()
+      expect(routerPush).not.toHaveBeenCalled()
+      expect(useAuthStore().user).not.toBeNull()
+    }
+  )
+})
+
+describe('shouldRefreshSession', () => {
+  const error = (url, status = 401, extra = {}) => ({ config: { url, ...extra }, response: { status } })
+
+  it('refreshes on a first 401 from an ordinary endpoint', () => {
+    expect(shouldRefreshSession(error('/submissions'))).toBe(true)
+  })
+
+  it.each(['/auth/login', '/auth/register', '/auth/auth0/login-password', '/auth/logout', '/auth/refresh'])(
+    'never refreshes on a 401 from %s',
+    (url) => { expect(shouldRefreshSession(error(url))).toBe(false) }
+  )
+
+  it('does not refresh twice for the same request, nor on other statuses', () => {
+    expect(shouldRefreshSession(error('/submissions', 401, { _retry: true }))).toBe(false)
+    expect(shouldRefreshSession(error('/submissions', 403))).toBe(false)
+    expect(shouldRefreshSession({ config: { url: '/submissions' } })).toBe(false)
   })
 })
 
